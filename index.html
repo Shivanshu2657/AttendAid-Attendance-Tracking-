@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Attendance Calculator with Sliding Diagonal Background</title>
+  <link href="https://fonts.googleapis.com/css?family=Lato:300,400,700" rel="stylesheet" />
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow-x: hidden;
+      font-family: 'Lato', sans-serif;
+      color: #222;
+      background: none; /* remove any previous backgrounds */
+      position: relative;
+    }
+    /* Sliding diagonal stripes background layers */
+    .bg, .bg2, .bg3 {
+      animation: slide 3s ease-in-out infinite alternate;
+      background-image: linear-gradient(-60deg, #6c3 50%, #09f 50%);
+      bottom: 0;
+      left: -50%;
+      opacity: 0.5;
+      position: fixed;
+      right: -50%;
+      top: 0;
+      z-index: -1;
+    }
+    .bg2 {
+      animation-direction: alternate-reverse;
+      animation-duration: 4s;
+    }
+    .bg3 {
+      animation-duration: 5s;
+    }
+    /* Slide keyframes */
+    @keyframes slide {
+      0% {
+        transform: translateX(-25%);
+      }
+      100% {
+        transform: translateX(25%);
+      }
+    }
+
+    /* Updated content box styling */
+    .content {
+      background-color: rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+      box-sizing: border-box;
+      left: 50%;
+      padding: 4em 3em;
+      position: fixed;
+      text-align: center;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      max-width: 520px; /* increased width */
+      width: 95vw;
+      color: #222;
+      z-index: 1;
+    }
+
+    h1 {
+      font-family: 'Lato', monospace;
+      font-size: 3.2em;
+      font-weight: 900;
+      color: #0b3d91;
+      margin-bottom: 0.3em;
+      letter-spacing: 3px;
+      user-select: none;
+      text-shadow: 1px 1px 6px rgba(11,61,145,0.3);
+    }
+
+    h2 {
+      margin-bottom: 2em;
+      font-weight: 600;
+      font-size: 1.4em;
+      color: #1a4d8f;
+      letter-spacing: 1.2px;
+      font-style: italic;
+    }
+
+    /* Center align labels and inputs */
+    label {
+      display: block;
+      margin-bottom: 0.6em;
+      font-weight: 800; /* made bolder */
+      font-size: 1.2em; /* increased size */
+      color: #444;
+      text-align: center; /* center aligned */
+    }
+    input[type=number] {
+      margin: 0 auto 1.8em auto; /* centers input */
+      display: block;
+      width: 80%;
+      padding: 0.75em;
+      font-size: 1.1em;
+      border: 1.8px solid #a6c8ff;
+      border-radius: 12px;
+      box-sizing: border-box;
+      transition: border-color 0.3s ease;
+      font-weight: 400;
+      color: #333;
+    }
+    input[type=number]:focus {
+      border-color: #1a4d8f;
+      outline: none;
+      box-shadow: 0 0 12px rgba(26,77,143,0.4);
+    }
+    input::placeholder {
+      color: #999;
+      font-style: italic;
+    }
+    button {
+      width: 100%;
+      padding: 1.15em;
+      font-size: 1.3em;
+      font-weight: 700;
+      background: #1a4d8f;
+      border: none;
+      border-radius: 15px;
+      color: white;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      margin-top: 20px;
+    }
+    button:hover {
+      background-color: #004080;
+    }
+    #result {
+      margin-top: 3em;
+      font-size: 1.2em;
+      font-weight: 600;
+      color: #222;
+      min-height: 3.5em;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+    #result .warning {
+      color: #cc0000;
+    }
+    #result .success {
+      color: #1a7a2d;
+    }
+    #result .error {
+      color: #856404;
+    }
+
+    @media (max-width: 480px) {
+      .content {
+        padding: 3em 2em;
+        max-width: 95vw;
+      }
+      h1 {
+        font-size: 2.6em;
+      }
+      h2 {
+        font-size: 1.2em;
+      }
+      button {
+        font-size: 1.15em;
+      }
+      label {
+        font-size: 1.1em;
+      }
+      input[type=number] {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background layers -->
+  <div class="bg"></div>
+  <div class="bg bg2"></div>
+  <div class="bg bg3"></div>
+
+  <!-- Main content container -->
+  <div class="content" role="main" aria-label="Student attendance calculator">
+    <h1>AttendAid</h1>
+    <h2>Your friendly companion for tracking attendance effortlessly</h2>
+
+    <label for="totalClasses">Total Classes</label>
+    <input type="number" id="totalClasses" min="1" placeholder="Enter total number of classes" />
+
+    <label for="attendedClasses">Attended Classes</label>
+    <input type="number" id="attendedClasses" min="0" placeholder="Enter number of classes attended" />
+
+    <button onclick="calculateAttendance()">Calculate</button>
+
+    <div id="result" aria-live="polite"></div>
+  </div>
+
+  <script>
+    function calculateAttendance() {
+      const total = parseInt(document.getElementById('totalClasses').value, 10);
+      const attended = parseInt(document.getElementById('attendedClasses').value, 10);
+      const resultDiv = document.getElementById('result');
+
+      if (isNaN(total) || isNaN(attended) || total <= 0 || attended < 0 || attended > total) {
+        resultDiv.innerHTML = "<span class='error'>Please enter valid class numbers.</span>";
+        return;
+      }
+
+      const percentage = (attended / total) * 100;
+      const resultText = `Attendance: ${percentage.toFixed(2)}%`;
+
+      if (percentage < 75) {
+        const needed = Math.ceil((0.75 * total - attended) / 0.25);
+        resultDiv.innerHTML = `<span class='warning'>${resultText}<br>Warning: Attendance is below 75%.<br>You must attend the next ${needed} classes consecutively to reach 75% attendance.</span>`;
+      } else {
+        const canMiss = Math.floor((attended - 0.75 * total) / 0.75);
+        if (canMiss > 0) {
+          resultDiv.innerHTML = `<span class='success'>${resultText}<br>Your attendance is good! You can miss next ${canMiss} classes and still maintain 75%.</span>`;
+        } else {
+          resultDiv.innerHTML = `<span class='success'>${resultText}<br>Your attendance just meets the threshold. Try not to miss the next class.</span>`;
+        }
+      }
+    }
+  </script>
+</body>
+</html>
